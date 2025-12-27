@@ -30,28 +30,28 @@ async function uploadurl(url) {
     },
     body: new URLSearchParams({ url: url }),
   };
-  let analysisResponse=await fetch("https://www.virustotal.com/api/v3/urls", options)
-    let response =await analysisResponse.json()
-      console.log(response);
-      if(response.hasOwnProperty('error')){
-      throw new Error(response.error.code)
-    }
-    }
+  let analysisResponse = await fetch("https://www.virustotal.com/api/v3/urls", options)
+  let response = await analysisResponse.json()
+  console.log(response);
+  if (response.hasOwnProperty('error')) {
+    throw new Error(response.error.code)
+  }
+}
 document.getElementById("urlForm").addEventListener("submit", async function (event) {
-    event.preventDefault(); // Prevent default form submission
+  event.preventDefault(); // Prevent default form submission
 
-    const url = document.getElementById("input-field").value; // Get the URL from the input field
+  const url = document.getElementById("input-field").value; // Get the URL from the input field
 
-    let loader = document.createElement("div");
-    loader.setAttribute("class", "loader-parent");
-    loader.setAttribute("id", "loader-parent");
-    loader.innerHTML = `<p class="loader-heading">Uploding..</p>
+  let loader = document.createElement("div");
+  loader.setAttribute("class", "loader-parent");
+  loader.setAttribute("id", "loader-parent");
+  loader.innerHTML = `<p class="loader-heading">Uploding..</p>
     <div class="loader"></div>`;
-    document.getElementById("urlForm").replaceWith(loader);
-try{
+  document.getElementById("urlForm").replaceWith(loader);
+  try {
     const urlIdentifier = urlToIdentifier(url);
     console.log("URL Identifier:", urlIdentifier);
-    let res=await uploadurl(url);
+    let res = await uploadurl(url);
 
     const options = {
       method: "GET",
@@ -61,12 +61,12 @@ try{
           "713ffc490ba8cfd9cf8b53608cbe6694de48aeb3f740550fdcec51951cb2a7d0",
       },
     };
-    const analysisResponse =await fetch(
+    const analysisResponse = await fetch(
       `https://www.virustotal.com/api/v3/urls/${urlIdentifier}`,
       options
     );
-    const response =await analysisResponse.json();
-    if(response.hasOwnProperty('error')){
+    const response = await analysisResponse.json();
+    if (response.hasOwnProperty('error')) {
       throw new Error(response.error.code)
     }
     console.log(response);
@@ -195,10 +195,10 @@ try{
       document.getElementById("con").append(div);
     }
   }
-  catch(error){
+  catch (error) {
     creerr(error)
   }
-  });
+});
 
 function relobtn() {
   location.reload();
