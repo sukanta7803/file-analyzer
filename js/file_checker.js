@@ -23,35 +23,15 @@ const API_KEY = "713ffc490ba8cfd9cf8b53608cbe6694de48aeb3f740550fdcec51951cb2a7d
 const SMALL_FILE_MAX  = 33_554_432;   // 32 MB  — use standard /files endpoint
 const LARGE_FILE_MAX  = 209_715_200;  // 200 MB — use dynamic upload URL endpoint
 
-/** Holds the SHA-256 hash of the currently selected file (set in calculateSha256). */
-let currentFileHash;
-
 // ── Event Listeners ──────────────────────────────────────────────────────────
 
-// Compute hash as soon as the user picks a file so it is ready before upload.
-document.getElementById("fileInput").addEventListener("change", calculateSha256);
-
 // Kick off the full upload + analysis flow when a file is selected.
+// NOTE: Hash computation is done *inside* mainfun (awaited sequentially) to
+// avoid a race condition. Previously, calculateSha256 and mainfun were both
+// triggered by the same change event simultaneously, meaning mainfun could
+// try to use the hash before calculateSha256 had finished computing it —
+// producing a fetch to `.../files/undefined` which fails with "Failed to fetch".
 document.getElementById("fileInput").addEventListener("change", mainfun);
-
-// ── Hash Computation ─────────────────────────────────────────────────────────
-
-/**
- * Reads the selected file and computes its SHA-256 hash,
- * storing the result in `currentFileHash` for later use.
- *
- * @returns {Promise<void>}
- */
-async function calculateSha256() {
-  const fileInput = document.getElementById("fileInput");
-  const file = fileInput.files[0];
-
-  try {
-    currentFileHash = await sha256(file);
-  } catch (error) {
-    console.error("SHA-256 computation failed:", error.message);
-  }
-}
 
 /**
  * Computes the SHA-256 hash of a File object using the browser's WebCrypto API.
@@ -292,7 +272,7 @@ function getReloadButtonHTML() {
 
 /**
  * Main entry point triggered when a file is selected.
- * Orchestrates file upload → analysis fetch → report render.
+ * Orchestrates: hash computation → file upload → analysis fetch → report render.
  *
  * @returns {Promise<void>}
  */
@@ -313,12 +293,22 @@ async function mainfun() {
   const loader = document.createElement("div");
   loader.setAttribute("class", "loader-parent");
   loader.setAttribute("id", "loader-parent");
-  loader.innerHTML = `<p class="loader-heading">Uploading...</p><div class="loader"></div>`;
+  loader.innerHTML = `<p class="loader-heading">Computing hash...</p><div class="loader"></div>`;
   document.getElementById("input-div").replaceWith(loader);
   document.getElementById("fileSizeWarning").hidden = true;
 
   try {
-    // ── Upload the file to VirusTotal ──
+    // ── Step 1: Compute SHA-256 hash locally BEFORE starting any network call ──
+    // IMPORTANT: This must be awaited here so the hash is ready when we build
+    // the analysis URL in Step 3. Doing this in a separate "change" event listener
+    // caused a race condition: both listeners fired at the same time, and mainfun
+    // could reach the fetch call before calculateSha256 had finished —
+    // producing requests to `.../files/undefined` that fail with "Failed to fetch".
+    const fileHash = await sha256(file);
+
+    // ── Step 2: Upload the file to VirusTotal ──
+    loader.querySelector(".loader-heading").textContent = "Uploading...";
+
     if (fileSizeInBytes > LARGE_FILE_MAX) {
       // File exceeds the 200 MB VirusTotal hard limit
       throw new Error("File size is too large. Maximum supported size is 200 MB.");
@@ -330,9 +320,11 @@ async function mainfun() {
       await uploadFile(formData);
     }
 
-    // ── Fetch analysis report using the pre-computed SHA-256 hash ──
+    // ── Step 3: Fetch analysis report using the computed SHA-256 hash ──
+    loader.querySelector(".loader-heading").textContent = "Fetching report...";
+
     const analysisResponse = await fetch(
-      `https://www.virustotal.com/api/v3/files/${currentFileHash}`,
+      `https://www.virustotal.com/api/v3/files/${fileHash}`,
       {
         method: "GET",
         headers: {
@@ -353,7 +345,7 @@ async function mainfun() {
       throw new Error("No analysis results found. Please try again.");
     }
 
-    // ── Build the report UI ──
+    // ── Step 4: Build the report UI ──
     const reportBox = document.createElement("div");
     reportBox.innerHTML = `
       <div class="heading"><h1>FILE REPORT</h1></div>
@@ -389,12 +381,23 @@ async function mainfun() {
     document.getElementById("navbar").appendChild(reloadWrapper);
 
   } catch (error) {
+    // Provide a clearer message for the generic "Failed to fetch" network error.
+    // This typically means the browser blocked the request due to CORS, an
+    // ad-blocker, or there is no internet connection.
+    let displayMessage = error.message;
+    if (error.message === "Failed to fetch") {
+      displayMessage =
+        "Network error: could not reach VirusTotal. " +
+        "This may be caused by a CORS restriction, an ad blocker, or no internet connection. " +
+        "Open the browser console (F12 → Console) for the exact error.";
+    }
+
     // ── Show error card with a reload option ──
     const errDiv = document.createElement("div");
     errDiv.setAttribute("class", "err-div");
     errDiv.setAttribute("id", "err-div");
     errDiv.innerHTML = `
-      <h2>${error.message}</h2>
+      <h2>${displayMessage}</h2>
       <div>${getReloadButtonHTML()}</div>`;
     document.getElementById("parent").replaceWith(errDiv);
   }
