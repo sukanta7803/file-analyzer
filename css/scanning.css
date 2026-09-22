@@ -1,0 +1,244 @@
+/* =============================================================================
+   scanning.css — SentinelSecure Scan Results Stylesheet
+   Used by: pages/file-checker.html and pages/url-checker.html
+   Defines styles for the loader, pie chart, result grid, error card,
+   and reload button shown after a VirusTotal scan completes.
+   ============================================================================= */
+
+/* =============================================================================
+   1. CSS CUSTOM PROPERTIES (Design Tokens)
+   ============================================================================= */
+:root {
+    --bg-color:        #1f242d;  /* Darkest background — used inside result grid */
+    --second-bg-color: #323946;  /* Mid-dark background — page body */
+    --text-color:      #fff;
+    --main-color:      #0ef;     /* Cyan accent */
+}
+
+/* =============================================================================
+   2. BASE / BODY
+   ============================================================================= */
+body {
+    background-color: var(--second-bg-color);
+    font-family: 'Ubuntu Sans', sans-serif;
+}
+
+.tagline {
+    color: var(--text-color);
+}
+
+/* =============================================================================
+   3. REPORT HEADING
+   ============================================================================= */
+.heading {
+    margin: auto;
+    height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--main-color);
+}
+
+/* =============================================================================
+   4. PIE CHART CONTAINER
+   ============================================================================= */
+#chart-container {
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 60vh;
+    margin: 20px;
+}
+
+/* =============================================================================
+   5. RESULTS GRID
+   Each row shows: engine name | category | status icon
+   ============================================================================= */
+.container {
+    margin: auto;
+    padding: 20px;
+    background-color: var(--bg-color);
+    width: 90vw;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 2em;
+    gap: 20px;
+}
+
+/* Individual result row */
+.container > div {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border: var(--main-color) solid 1px;
+    border-radius: 50px;
+    color: var(--text-color);
+    font-family: 'Ubuntu Sans', sans-serif;
+    font-size: medium;
+    font-weight: 500;
+    padding: 5px;
+}
+
+/* Hover glow effect on individual result rows */
+.container > div:hover {
+    box-shadow: 0px 0px 100px rgb(1, 235, 252),
+                inset 0px 0px 10px rgb(1, 235, 252),
+                0px 0px 5px rgb(255, 255, 255);
+    z-index: 99;
+    font-size: larger;
+    font-weight: bold;
+}
+
+/* =============================================================================
+   6. RESULT CATEGORY COLOURS
+   Background tint distinguishes safe results from threats at a glance.
+   ============================================================================= */
+.undetected,
+.harmless {
+    background-color: #004d32; /* Dark green — clean */
+}
+
+.malicious,
+.suspicious {
+    background-color: #760000; /* Dark red — threat */
+}
+
+/* =============================================================================
+   7. STATUS ICONS (tick, cross, clock, fail, eye)
+   ============================================================================= */
+.tick {
+    color: #aaff00;
+    height: 30px;
+    width: 30px;
+}
+
+.eye {
+    color: #7f858e;
+    height: 30px;
+    width: 30px;
+}
+
+.cross {
+    color: #FF3131;
+    height: 30px;
+    width: 30px;
+}
+
+.clock {
+    color: #0040ff;
+    height: 30px;
+    width: 30px;
+}
+
+.fail {
+    color: #ff0090;
+    height: 30px;
+    width: 30px;
+}
+
+/* =============================================================================
+   8. LOADING STATE
+   ============================================================================= */
+.loader-parent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.loader-heading {
+    color: var(--text-color);
+    letter-spacing: 0.2em;
+    margin-bottom: 1em;
+    font-size: 15px;
+}
+
+/* Indeterminate progress bar */
+.loader {
+    display: block;
+    --height-of-loader: 4px;
+    --loader-color: blueviolet;
+    width: 130px;
+    height: var(--height-of-loader);
+    border-radius: 30px;
+    background-color: rgba(0, 0, 0, 0.2);
+    position: relative;
+}
+
+.loader::before {
+    content: "";
+    position: absolute;
+    background: var(--loader-color);
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 100%;
+    border-radius: 30px;
+    animation: moving 1.5s ease-in-out infinite;
+}
+
+@keyframes moving {
+    50%  { width: 100%; }
+    100% { width: 0; right: 0; left: unset; }
+}
+
+/* =============================================================================
+   9. ERROR CARD
+   ============================================================================= */
+#err-div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: larger;
+    font-weight: bolder;
+    font: 2em sans-serif;
+    color: #FF3131;
+    /* FIX: was `rgba(255, 66, 66, 0.155)24` — the trailing "24" was invalid
+       and caused the rule to be silently ignored by browsers. */
+    background-color: rgba(255, 66, 66, 0.155);
+}
+
+/* =============================================================================
+   10. RELOAD BUTTON
+   ============================================================================= */
+.reload-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 12px;
+    gap: 8px;
+    height: 34px;
+    width: 112px;
+    border: none;
+    background: #ff362b34;
+    border-radius: 20px;
+    cursor: pointer;
+    z-index: 99;
+    margin: 10%;
+}
+
+.lable {
+    line-height: 20px;
+    font-size: 17px;
+    color: #FF342B;
+    font-family: sans-serif;
+    letter-spacing: 1px;
+}
+
+.reload-button:hover {
+    background: #ff362b52;
+    box-shadow: 0px 0px 100px rgb(255, 0, 0),
+                inset 0px 0px 10px rgb(255, 0, 0),
+                0px 0px 5px rgb(255, 150, 150);
+}
+
+/* Spin the reload icon on hover */
+.reload-button:hover .svg-icon {
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(-360deg); }
+}
