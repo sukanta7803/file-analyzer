@@ -97,7 +97,10 @@ function renderPieChart(canvasId, stats) {
         datalabels: {
           formatter: (value, ctx) => {
             if (value <= 0) return null;
-            const total = ctx.chart.data.datasets[0].data.reduce((sum, item) => sum + item, 0);
+            const total = ctx.chart.data.datasets[0].data.reduce(
+              (sum, item) => sum + item,
+              0,
+            );
             return ((value * 100) / total).toFixed(0) + "%";
           },
           color: "#000000",

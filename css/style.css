@@ -126,6 +126,7 @@
 }
 
 @keyframes flicker {
+
   0%,
   10%,
   30%,
@@ -144,6 +145,7 @@
 }
 
 @keyframes iconflicker {
+
   0%,
   10%,
   30%,
@@ -380,16 +382,16 @@ main {
   transition: fill;
 }
 
-.switch input:checked + .button::before {
+.switch input:checked+.button::before {
   background-image: rgb(77, 124, 255);
   animation: anime1 0.3s linear alternate-reverse infinite;
 }
 
-.switch input:checked + .button {
+.switch input:checked+.button {
   box-shadow: none;
 }
 
-.switch input:checked + .button .icon svg {
+.switch input:checked+.button .icon svg {
   fill: rgb(77, 124, 255);
   animation: anime2 0.3s linear alternate-reverse infinite;
 }

@@ -10,7 +10,8 @@
 // Configuration
 // ---------------------------------------------------------------------------
 
-const API_KEY = "713ffc490ba8cfd9cf8b53608cbe6694de48aeb3f740550fdcec51951cb2a7d0";
+const API_KEY =
+  "713ffc490ba8cfd9cf8b53608cbe6694de48aeb3f740550fdcec51951cb2a7d0";
 const VT_URLS_ENDPOINT = "https://www.virustotal.com/api/v3/urls";
 
 // ---------------------------------------------------------------------------
@@ -24,10 +25,7 @@ const VT_URLS_ENDPOINT = "https://www.virustotal.com/api/v3/urls";
  * @returns {string} Base64url-encoded identifier.
  */
 function urlToIdentifier(url) {
-  return btoa(url)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+  return btoa(url).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 /**
@@ -81,36 +79,43 @@ async function fetchUrlReport(urlIdentifier) {
 // Form Submission Flow
 // ---------------------------------------------------------------------------
 
-document.getElementById("urlForm").addEventListener("submit", async function (event) {
-  event.preventDefault();
+document
+  .getElementById("urlForm")
+  .addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-  const url = document.getElementById("input-field").value;
+    const url = document.getElementById("input-field").value;
 
-  // Replace form with loading indicator while scanning
-  document.getElementById("urlForm").replaceWith(createLoaderElement("Uploading..."));
+    // Replace form with loading indicator while scanning
+    document
+      .getElementById("urlForm")
+      .replaceWith(createLoaderElement("Uploading..."));
 
-  try {
-    const urlIdentifier = urlToIdentifier(url);
-    console.log("URL Identifier:", urlIdentifier);
+    try {
+      const urlIdentifier = urlToIdentifier(url);
+      console.log("URL Identifier:", urlIdentifier);
 
-    await submitUrlForScan(url);
-    const response = await fetchUrlReport(urlIdentifier);
-    console.log("Analysis data fetched successfully:", response);
+      await submitUrlForScan(url);
+      const response = await fetchUrlReport(urlIdentifier);
+      console.log("Analysis data fetched successfully:", response);
 
-    // Render report heading, pie chart, and engine result grid
-    const reportContainer = document.createElement("div");
-    reportContainer.innerHTML = `
+      // Render report heading, pie chart, and engine result grid
+      const reportContainer = document.createElement("div");
+      reportContainer.innerHTML = `
       <div class="heading"><h1>HERE'S YOUR REPORT</h1></div>
       <div id="chart-container">
         <canvas id="myPieChart" width="200" height="200"></canvas>
       </div>
       <div class="container" id="con"></div>
     `;
-    document.getElementById("loader-parent").replaceWith(reportContainer);
+      document.getElementById("loader-parent").replaceWith(reportContainer);
 
-    renderPieChart("myPieChart", response.data.attributes.last_analysis_stats);
-    renderAnalysisGrid("con", response.data.attributes.last_analysis_results);
-  } catch (error) {
-    renderErrorCard("loader-parent", error);
-  }
-});
+      renderPieChart(
+        "myPieChart",
+        response.data.attributes.last_analysis_stats,
+      );
+      renderAnalysisGrid("con", response.data.attributes.last_analysis_results);
+    } catch (error) {
+      renderErrorCard("loader-parent", error);
+    }
+  });

@@ -41,7 +41,9 @@ const elements = {
   main: document.querySelector("main"),
   logo: document.querySelector(".logo"),
   tagline: document.querySelector(".tagline"),
-  boxTaglines: document.querySelectorAll(".box1Tagline, .box2Tagline, .box3Tagline"),
+  boxTaglines: document.querySelectorAll(
+    ".box1Tagline, .box2Tagline, .box3Tagline",
+  ),
   reviewsHeading: document.querySelector(".userreviewheading"),
   reviewsSection: document.querySelector(".user-reviews"),
   reviewCards: document.querySelectorAll(".reviewbox"),

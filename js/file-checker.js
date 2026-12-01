@@ -10,11 +10,12 @@
 // Configuration & Limits
 // ---------------------------------------------------------------------------
 
-const API_KEY = "713ffc490ba8cfd9cf8b53608cbe6694de48aeb3f740550fdcec51951cb2a7d0";
+const API_KEY =
+  "713ffc490ba8cfd9cf8b53608cbe6694de48aeb3f740550fdcec51951cb2a7d0";
 const VT_FILES_URL = "https://www.virustotal.com/api/v3/files";
 
-const STANDARD_FILE_LIMIT = 33554432;   // 32 MB in bytes
-const LARGE_FILE_LIMIT = 209715200;     // 200 MB in bytes
+const STANDARD_FILE_LIMIT = 33554432; // 32 MB in bytes
+const LARGE_FILE_LIMIT = 209715200; // 200 MB in bytes
 
 // ---------------------------------------------------------------------------
 // Event Listener
@@ -168,7 +169,9 @@ async function handleFileScan() {
   formData.append("file", file);
 
   // Swap upload input for the loading indicator
-  document.getElementById("input-div").replaceWith(createLoaderElement("Uploading..."));
+  document
+    .getElementById("input-div")
+    .replaceWith(createLoaderElement("Uploading..."));
   document.getElementById("fileSizeWarning").hidden = true;
 
   try {
